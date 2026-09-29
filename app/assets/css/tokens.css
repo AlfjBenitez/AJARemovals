@@ -1,0 +1,165 @@
+:root {
+  /* ---------------------------------
+     Brand
+  ---------------------------------- */
+
+  --color-navy-950: #071b2c;
+  --color-navy-900: #0b2134;
+  --color-navy-800: #153248;
+
+  --color-green-950: #063f37;
+  --color-green-900: #075448;
+  --color-green-800: #0b6557;
+  --color-green-700: #197669;
+  --color-green-600: #378c7e;
+  --color-green-500: #5ba195;
+
+  --color-green-200: #c6e0d9;
+  --color-green-100: #e2efeb;
+  --color-green-50: #f2f7f5;
+
+  /* ---------------------------------
+     Neutrals
+  ---------------------------------- */
+
+  --color-white: #ffffff;
+
+  --color-neutral-950: #10202d;
+  --color-neutral-800: #293946;
+  --color-neutral-700: #45545f;
+  --color-neutral-600: #63717a;
+  --color-neutral-500: #818c93;
+  --color-neutral-300: #cbd2d5;
+  --color-neutral-200: #dfe4e5;
+  --color-neutral-100: #eef1f1;
+  --color-neutral-50: #f7f8f7;
+
+  /* ---------------------------------
+     Semantic
+  ---------------------------------- */
+
+  --color-text: var(--color-navy-950);
+  --color-text-soft: var(--color-neutral-600);
+
+  --color-background: var(--color-white);
+  --color-surface: var(--color-neutral-50);
+  --color-border: var(--color-neutral-200);
+
+  --color-primary: var(--color-green-900);
+  --color-primary-hover: var(--color-green-800);
+  --color-primary-soft: var(--color-green-100);
+
+  /* ---------------------------------
+     Typography
+  ---------------------------------- */
+
+  --font-sans:
+    'Manrope Variable',
+    'Manrope',
+    sans-serif;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-md: 1.125rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+
+  --font-size-h4:
+    clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
+
+  --font-size-h3:
+    clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+
+  --font-size-h2:
+    clamp(2rem, 1.6rem + 1.6vw, 3rem);
+
+  --font-size-h1:
+    clamp(3rem, 2.1rem + 3.2vw, 5.4rem);
+
+  --line-height-tight: 1.05;
+  --line-height-heading: 1.12;
+  --line-height-body: 1.65;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---------------------------------
+     Spacing
+  ---------------------------------- */
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-28: 7rem;
+  --space-32: 8rem;
+
+  /* ---------------------------------
+     Layout
+  ---------------------------------- */
+
+  /*
+   * Wider than our previous 1440px ceiling.
+   * The design is strongly edge-connected.
+   */
+  --container-max: 1600px;
+
+  /*
+   * ~56px at 1024
+   * ~83px at 1508
+   */
+  --page-padding:
+    clamp(
+      1.25rem,
+      5.5vw,
+      5.25rem
+    );
+
+  --section-space:
+    clamp(
+      5rem,
+      8vw,
+      8rem
+    );
+
+  /* ---------------------------------
+     Radius
+  ---------------------------------- */
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+
+  /* ---------------------------------
+     Shadows
+  ---------------------------------- */
+
+  --shadow-sm:
+    0 1px 2px rgb(7 27 44 / 5%);
+
+  --shadow-md:
+    0 10px 30px rgb(7 27 44 / 8%);
+
+  --shadow-lg:
+    0 20px 60px rgb(7 27 44 / 12%);
+
+  /* ---------------------------------
+     Motion
+  ---------------------------------- */
+
+  --transition-fast: 160ms ease;
+  --transition-base: 240ms ease;
+}
