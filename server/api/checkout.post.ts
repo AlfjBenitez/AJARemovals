@@ -2,7 +2,7 @@ import Stripe from 'stripe'
 
 // Replace this with the actual public origin before deploying.
 // This is not a secret or a second environment variable.
-const PRODUCTION_ORIGIN = 'http://localhost:3000'
+const PRODUCTION_ORIGIN = 'https://ajaremovals.co'
 const PURPOSE = 'aja-invoice-payment'
 
 export default defineEventHandler(async (event) => {
