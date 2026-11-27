@@ -36,7 +36,7 @@ import { ArrowRight } from '@lucide/vue'
         </AppButton>
 
         <AppButton
-          to="/quote"
+          to="/book"
           variant="outline-light"
           size="md"
         >

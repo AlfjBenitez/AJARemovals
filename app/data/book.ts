@@ -47,7 +47,7 @@ export const bookHeroPoints: BookPoint[] = [
   {
     icon: 'card',
     title: 'Secure booking',
-    description: 'Pay safely via Stripe or Square',
+    description: 'Pay securely through Stripe',
   },
   {
     icon: 'shield',
@@ -65,7 +65,7 @@ export const bookReasons: BookPoint[] = [
   {
     icon: 'card',
     title: 'Secure payments',
-    description: 'Pay via Stripe or Square.',
+    description: 'Pay securely through Stripe.',
   },
   {
     icon: 'calendar',

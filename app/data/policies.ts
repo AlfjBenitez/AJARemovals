@@ -154,7 +154,7 @@ export const policies: PolicyDocument[] = [
       {
         title: 'How refunds are paid',
         paragraphs: [
-          'Approved refunds go back to the original payment method. Card refunds are sent through Stripe or Square and can take a few working days to appear, depending on your bank.',
+          'Approved refunds go back to the original payment method. Refunds for Stripe payments can take a few working days to appear, depending on your bank.',
         ],
       },
       {
@@ -180,12 +180,12 @@ export const policies: PolicyDocument[] = [
     updated: '1 October 2026',
     summary: 'Accepted payment methods, deposits, security and refunds.',
     intro:
-      'Payments are taken securely through Stripe or Square. We never store your full card number, expiry date or security code.',
+      'Payments are taken securely through Stripe. We never store your full card number, expiry date or security code.',
     sections: [
       {
         title: 'How you can pay',
         paragraphs: [
-          'You can pay by card, Apple Pay or Google Pay through Stripe or Square. If you have an invoice, you can also pay the amount shown on that invoice from the Pay page.',
+          'You can pay by card or UK Bacs Direct Debit through Stripe Checkout. If you have an invoice, you can pay the amount shown on that invoice from the Pay page.',
         ],
       },
       {
@@ -197,13 +197,13 @@ export const policies: PolicyDocument[] = [
       {
         title: 'Security',
         paragraphs: [
-          'Card details are encrypted and processed by Stripe or Square. AJA Removals does not keep your full card details on our systems.',
+          'Card and bank details are encrypted and processed by Stripe. AJA Removals does not keep your payment details on our systems.',
         ],
       },
       {
         title: 'Failed payments',
         paragraphs: [
-          'If a payment does not go through, you can try again or use the other provider. The booking is not confirmed until payment succeeds, unless we have agreed an invoice with you.',
+          'If a payment does not go through, you can try again through Stripe Checkout. The booking is not confirmed until payment succeeds, unless we have agreed an invoice with you.',
         ],
       },
     ],
@@ -222,7 +222,7 @@ export const policies: PolicyDocument[] = [
       {
         title: 'What we collect',
         paragraphs: [
-          'This usually includes your name, email, phone number, address, postcode and the details of the property and service you ask for. Payment card data is handled by Stripe or Square, not stored by us.',
+          'This usually includes your name, email, phone number, address, postcode and the details of the property and service you ask for. Payment details are handled by Stripe, not stored by us.',
         ],
       },
       {
@@ -271,7 +271,7 @@ export const policies: PolicyDocument[] = [
       {
         title: 'Third parties',
         paragraphs: [
-          'Stripe and Square may set their own cookies when you pay. Their notices explain how those cookies are used.',
+          'Stripe may set its own cookies when you pay. Its notices explain how those cookies are used.',
         ],
       },
     ],

@@ -33,6 +33,6 @@ export const whyChooseFeatures: Feature[] = [
     icon: 'security',
     title: 'Secure payments',
     description:
-      'Pay online through Stripe or Square.',
+      'Pay securely online through Stripe.',
   },
 ]

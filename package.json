@@ -17,6 +17,7 @@
     "@fontsource-variable/manrope": "^5.3.0",
     "@lucide/vue": "^1.48.0",
     "nuxt": "^4.5.2",
+    "stripe": "^23.2.0",
     "vue": "^3.5.43",
     "vue-router": "^5.3.1"
   }

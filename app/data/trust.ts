@@ -21,7 +21,7 @@ export const heroTrustItems: TrustItem[] = [
   {
     icon: 'payment',
     title: 'Secure payments',
-    description: 'via Stripe or Square',
+    description: 'via Stripe',
   },
   {
     icon: 'calendar',

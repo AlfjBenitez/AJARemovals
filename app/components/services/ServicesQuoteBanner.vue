@@ -27,7 +27,7 @@ import {
         </div>
 
         <AppButton
-          to="/quote"
+          to="/book"
           variant="light"
           size="md"
           class="services-quote__cta"

@@ -65,7 +65,7 @@ function closeMenu() {
 
         <div class="site-header__actions">
           <AppButton
-            to="/quote"
+            to="/book"
             size="md"
             class="quote-button"
           >
@@ -117,7 +117,7 @@ function closeMenu() {
         </NuxtLink>
 
         <AppButton
-          to="/quote"
+          to="/book"
           class="mobile-nav__cta"
           @click="closeMenu"
         >

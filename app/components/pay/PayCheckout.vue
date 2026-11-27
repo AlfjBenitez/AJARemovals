@@ -1,381 +1,161 @@
 <script setup lang="ts">
-import {
-  CalendarDays,
-  Check,
-  FilePen,
-  Info,
-  Lock,
-  MapPin,
-} from '@lucide/vue'
+import { FilePen, Info, Lock } from '@lucide/vue'
 
-import { payBooking } from '~/data/pay'
-
-const provider = ref<'stripe' | 'square'>('stripe')
-const cardNumber = ref('')
-const expiry = ref('')
-const cvc = ref('')
-const cardName = ref('')
-const sameAddress = ref(true)
-const formError = ref('')
-const customOpen = ref(false)
-const customInput = ref('')
-const customAmount = ref<number | null>(null)
-const paid = ref(false)
+const route = useRoute()
+const amount = ref('')
 const reference = ref('')
-
-const amountDue = computed(() =>
-  customAmount.value ?? payBooking.amountDue,
-)
-
-const providerName = computed(() =>
-  provider.value === 'stripe' ? 'Stripe' : 'Square',
-)
+const pending = ref(false)
+const formError = ref('')
 
 const money = new Intl.NumberFormat('en-GB', {
   style: 'currency',
   currency: 'GBP',
 })
 
-function formatMoney(value: number) {
-  return money.format(value)
-}
+const amountPence = computed(() => {
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(amount.value.trim()))
+    return null
 
-function digitsOnly(value: string) {
-  return value.replace(/\D/g, '')
-}
+  const [pounds, pennies = ''] = amount.value.trim().split('.')
+  const pence = Number(pounds) * 100 + Number(pennies.padEnd(2, '0'))
 
-function onCardNumber(event: Event) {
-  const digits = digitsOnly((event.target as HTMLInputElement).value).slice(0, 16)
+  return pence >= 100 && pence <= 1_000_000 ? pence : null
+})
 
-  cardNumber.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim()
-  formError.value = ''
-}
+const formattedAmount = computed(() => amountPence.value === null
+  ? '—'
+  : money.format(amountPence.value / 100))
 
-function onExpiry(event: Event) {
-  const digits = digitsOnly((event.target as HTMLInputElement).value).slice(0, 4)
-
-  expiry.value = digits.length > 2
-    ? `${digits.slice(0, 2)} / ${digits.slice(2)}`
-    : digits
+async function pay() {
+  if (pending.value)
+    return
 
   formError.value = ''
-}
 
-function onCvc(event: Event) {
-  cvc.value = digitsOnly((event.target as HTMLInputElement).value).slice(0, 4)
-  formError.value = ''
-}
-
-function expiryIsValid(value: string) {
-  const match = value.match(/^(\d{2})\s*\/\s*(\d{2})$/)
-
-  if (!match)
-    return false
-
-  const month = Number(match[1])
-  const year = 2000 + Number(match[2])
-
-  if (month < 1 || month > 12)
-    return false
-
-  const now = new Date()
-  const end = new Date(year, month, 1)
-
-  return end > now
-}
-
-function applyCustom() {
-  const value = Number(customInput.value)
-
-  if (!Number.isFinite(value) || value <= 0) {
-    formError.value = 'Enter an amount greater than zero.'
+  if (amountPence.value === null) {
+    formError.value = 'Enter an amount between £1 and £10,000, with up to two decimal places.'
     return
   }
 
-  customAmount.value = Math.round(value * 100) / 100
-  customOpen.value = false
-  formError.value = ''
-}
-
-function pay() {
-  const cardDigits = digitsOnly(cardNumber.value)
-
-  if (cardDigits.length < 15 || cardDigits.length > 16) {
-    formError.value = 'Enter a valid card number.'
+  const invoiceReference = reference.value.trim()
+  if (!/^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,79}$/.test(invoiceReference)) {
+    formError.value = 'Enter the invoice or quote reference provided by AJA Removals.'
     return
   }
 
-  if (!expiryIsValid(expiry.value)) {
-    formError.value = 'Enter a valid expiry date.'
-    return
+  pending.value = true
+
+  try {
+    const result = await $fetch<{ url: string }>('/api/checkout', {
+      method: 'POST',
+      body: {
+        amount: (amountPence.value / 100).toFixed(2),
+        reference: invoiceReference,
+      },
+    })
+
+    // Payment details are entered only on Stripe's hosted page.
+    window.location.assign(result.url)
   }
-
-  if (digitsOnly(cvc.value).length < 3) {
-    formError.value = 'Enter the security code.'
-    return
+  catch {
+    formError.value = 'Unable to open secure checkout. Please try again shortly.'
+    pending.value = false
   }
-
-  if (cardName.value.trim().length < 2) {
-    formError.value = 'Enter the name on the card.'
-    return
-  }
-
-  cardNumber.value = ''
-  expiry.value = ''
-  cvc.value = ''
-  cardName.value = ''
-  reference.value = `AJA-${Date.now().toString().slice(-6)}`
-  paid.value = true
-  formError.value = ''
-
-  document.getElementById('pay-checkout')?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start',
-  })
 }
 </script>
 
 <template>
-  <section
-    id="pay-checkout"
-    class="pay-checkout"
-  >
+  <section id="pay-checkout" class="pay-checkout">
     <PageContainer class="pay-checkout__layout">
       <div class="pay-checkout__main">
-        <ol
-          class="pay-steps"
-          aria-label="Payment progress"
-        >
-          <li
-            class="pay-steps__step"
-            :class="{ 'pay-steps__step--current': !paid, 'pay-steps__step--complete': paid }"
-            :aria-current="!paid ? 'step' : undefined"
-          >
+        <ol class="pay-steps" aria-label="Payment progress">
+          <li class="pay-steps__step pay-steps__step--current" aria-current="step">
             <span class="pay-steps__number">1</span>
-
             <span>
               <strong>Payment</strong>
               <span>Complete your payment</span>
             </span>
           </li>
 
-          <li
-            class="pay-steps__step"
-            :class="{ 'pay-steps__step--current': paid }"
-            :aria-current="paid ? 'step' : undefined"
-          >
+          <li class="pay-steps__step">
             <span class="pay-steps__number">2</span>
-
             <span>
               <strong>Confirmation</strong>
-              <span>Receive instant confirmation</span>
+              <span>Verify your payment</span>
             </span>
           </li>
         </ol>
 
-        <div
-          v-if="paid"
-          class="pay-done"
-        >
-          <span class="pay-done__mark">
-            <Check
-              :size="22"
-              :stroke-width="2.2"
-            />
-          </span>
+        <form class="pay-form" @submit.prevent="pay">
+          <h2 id="pay-step-title">Make a secure payment</h2>
 
-          <p class="pay-done__kicker">
-            Payment confirmed
-          </p>
-
-          <h2
-            id="pay-step-title"
-            class="pay-done__title"
-            tabindex="-1"
-          >
-            Your booking is confirmed.
-          </h2>
-
-          <p class="pay-done__copy">
-            Reference {{ reference }}. A receipt for
-            {{ formatMoney(amountDue) }} is on its way, paid with
-            {{ providerName }}. Your {{ payBooking.service.toLowerCase() }}
-            is set for {{ payBooking.when }} at {{ payBooking.where }}.
-            Card details are not stored.
-          </p>
-
-          <AppButton to="/">
-            Back to home
-          </AppButton>
-        </div>
-
-        <form
-          v-else
-          class="pay-form"
-          @submit.prevent="pay"
-        >
-          <h2 id="pay-step-title">
-            Choose a payment method
-          </h2>
-
-          <div
-            class="pay-methods"
-            role="radiogroup"
-            aria-label="Payment method"
-          >
-            <button
-              type="button"
-              class="pay-method"
-              :class="{ 'pay-method--selected': provider === 'stripe' }"
-              role="radio"
-              :aria-checked="provider === 'stripe'"
-              @click="provider = 'stripe'"
-            >
-              <span class="pay-method__radio" />
-
+          <div class="pay-methods">
+            <div class="pay-method pay-method--selected">
+              <Lock :size="20" :stroke-width="1.8" />
               <span class="pay-method__copy">
                 <strong>Pay with Stripe</strong>
-                <span>Card, Apple Pay, Google Pay and more</span>
+                <span>Pay by card or UK Bacs Direct Debit</span>
               </span>
-
-              <span class="pay-method__brand pay-method__brand--stripe">
-                stripe
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="pay-method"
-              :class="{ 'pay-method--selected': provider === 'square' }"
-              role="radio"
-              :aria-checked="provider === 'square'"
-              @click="provider = 'square'"
-            >
-              <span class="pay-method__radio" />
-
-              <span class="pay-method__copy">
-                <strong>Pay with Square</strong>
-                <span>Card and digital wallets</span>
-              </span>
-
-              <span class="pay-method__brand pay-method__brand--square">
-                <span aria-hidden="true" />
-                Square
-              </span>
-            </button>
+              <span class="pay-method__brand pay-method__brand--stripe">stripe</span>
+            </div>
           </div>
 
-          <div class="pay-form__card-head">
-            <h3>Card details</h3>
-
-            <p>
-              <Lock
-                :size="14"
-                :stroke-width="1.8"
-              />
-              Secure and encrypted by {{ providerName }}
-            </p>
-          </div>
-
-          <p
-            v-if="formError"
-            class="pay-form__error"
-            role="alert"
-          >
-            {{ formError }}
+          <p v-if="route.query.cancelled === '1'" class="pay-form__notice" role="status">
+            Checkout was interrupted. If you may have already paid, contact us before retrying.
           </p>
 
-          <label class="pay-field">
-            <span>Card number</span>
-
-            <span class="pay-field__control">
-              <input
-                :value="cardNumber"
-                name="cc-number"
-                inputmode="numeric"
-                autocomplete="cc-number"
-                placeholder="1234 5678 9012 3456"
-                @input="onCardNumber"
-              >
-
-              <span
-                class="card-marks"
-                aria-hidden="true"
-              >
-                <span>VISA</span>
-                <span>MC</span>
-                <span>AMEX</span>
-              </span>
-            </span>
-          </label>
-
-          <div class="pay-form__row">
-            <label class="pay-field">
-              <span>MM / YY</span>
-
-              <input
-                :value="expiry"
-                name="cc-exp"
-                inputmode="numeric"
-                autocomplete="cc-exp"
-                placeholder="MM / YY"
-                @input="onExpiry"
-              >
-            </label>
-
-            <label class="pay-field">
-              <span>CVC</span>
-
-              <input
-                :value="cvc"
-                name="cc-csc"
-                inputmode="numeric"
-                autocomplete="cc-csc"
-                placeholder="123"
-                @input="onCvc"
-              >
-            </label>
+          <div class="pay-form__card-head">
+            <h3>Your invoice details</h3>
+            <p><Lock :size="14" /> Secure checkout</p>
           </div>
 
           <label class="pay-field">
-            <span>Name on card</span>
-
+            <span>Invoice or quote reference</span>
             <input
-              v-model="cardName"
-              name="cc-name"
-              autocomplete="cc-name"
-              placeholder="Name on card"
+              v-model="reference"
+              name="invoice-reference"
+              maxlength="80"
+              type="text"
+              placeholder="e.g. AJA-1024"
+              :disabled="pending"
+              required
               @input="formError = ''"
             >
           </label>
 
-          <label class="pay-check">
+          <label class="pay-field">
+            <span>Agreed amount (£)</span>
             <input
-              v-model="sameAddress"
-              type="checkbox"
+              v-model="amount"
+              name="amount"
+              type="text"
+              inputmode="decimal"
+              maxlength="8"
+              placeholder="125.00"
+              :disabled="pending"
+              required
+              @input="formError = ''"
             >
-
-            <span>Billing address is the same as the property address</span>
           </label>
 
-          <AppButton
-            type="submit"
-            class="pay-form__submit"
-          >
-            <Lock
-              :size="16"
-              :stroke-width="2"
-            />
+          <p class="pay-form__notice">
+            Use the exact amount on your agreed invoice or quote. Enter your payment details securely on Stripe.
+          </p>
 
-            Pay {{ formatMoney(amountDue) }}
-          </AppButton>
+          <p v-if="formError" class="pay-form__error" role="alert">
+            {{ formError }}
+          </p>
+
+          <button class="pay-form__submit" type="submit" :disabled="pending">
+            <Lock :size="16" :stroke-width="2" />
+            {{ pending ? 'Opening Stripe…' : amountPence === null ? 'Continue to Stripe' : 'Pay ' + formattedAmount }}
+          </button>
 
           <p class="pay-form__legal">
             By completing this payment, you agree to our
             <NuxtLink to="/policies#terms">Terms of Service</NuxtLink>,
             <NuxtLink to="/policies#refunds">Refund Policy</NuxtLink>
-            and
-            <NuxtLink to="/policies#privacy">Privacy Policy</NuxtLink>.
+            and <NuxtLink to="/policies#privacy">Privacy Policy</NuxtLink>.
           </p>
         </form>
       </div>
@@ -383,138 +163,41 @@ function pay() {
       <aside class="pay-summary">
         <div class="pay-summary__card">
           <div class="pay-summary__head">
-            <h2>Booking summary</h2>
-
-            <NuxtLink to="/book">
-              <FilePen
-                :size="14"
-                :stroke-width="1.8"
-              />
-              Edit booking
-            </NuxtLink>
+            <h2>Payment summary</h2>
           </div>
 
           <div class="pay-summary__service">
             <img
-              :src="payBooking.image"
-              :alt="payBooking.imageAlt"
+              src="/images/pay/pay-summary-end-of-tenancy-bedroom.png"
+              alt="Clean bedroom prepared by AJA Removals"
             >
-
             <div>
-              <strong>{{ payBooking.service }}</strong>
-              <span>{{ payBooking.property }}</span>
-
-              <span>
-                <CalendarDays
-                  :size="13"
-                  :stroke-width="1.8"
-                />
-                {{ payBooking.when }}
-              </span>
-
-              <span>
-                <MapPin
-                  :size="13"
-                  :stroke-width="1.8"
-                />
-                {{ payBooking.where }}
-              </span>
+              <strong>AJA Removals</strong>
+              <span>Cleaning and removals services</span>
             </div>
           </div>
 
           <dl class="pay-summary__lines">
-            <div
-              v-for="line in payBooking.lines"
-              :key="line.label"
-            >
-              <dt>{{ line.label }}</dt>
-              <dd>{{ formatMoney(line.amount) }}</dd>
-            </div>
-
             <div>
-              <dt>Total</dt>
-              <dd>{{ formatMoney(payBooking.total) }}</dd>
+              <dt>Invoice reference</dt>
+              <dd>{{ reference.trim() || '—' }}</dd>
             </div>
-
-            <div class="pay-summary__deposit">
-              <dt>Deposit already paid</dt>
-              <dd>−{{ formatMoney(payBooking.deposit) }}</dd>
-            </div>
-
             <div class="pay-summary__due">
-              <dt>Amount due now</dt>
-              <dd>{{ formatMoney(amountDue) }}</dd>
+              <dt>Amount to pay</dt>
+              <dd>{{ formattedAmount }}</dd>
             </div>
           </dl>
 
-          <p
-            v-if="customAmount"
-            class="pay-summary__custom-note"
-          >
-            Custom amount applied.
-          </p>
-
           <p class="pay-summary__note">
-            <Info
-              :size="16"
-              :stroke-width="1.8"
-            />
-
-            <span>
-              You will receive a confirmation email once payment is
-              successful, including your booking details.
-            </span>
+            <Info :size="16" :stroke-width="1.8" />
+            <span>Payment is verified with Stripe. Our team matches it against your invoice or quote.</span>
           </p>
         </div>
 
         <div class="pay-custom">
-          <h2>
-            <FilePen
-              :size="16"
-              :stroke-width="1.8"
-            />
-            Need to pay a different amount?
-          </h2>
-
-          <p>
-            If you have an invoice or need to make a custom payment,
-            you can enter the amount manually.
-          </p>
-
-          <form
-            v-if="customOpen"
-            class="pay-custom__form"
-            @submit.prevent="applyCustom"
-          >
-            <label>
-              <span class="sr-only">Custom amount in pounds</span>
-
-              <input
-                v-model="customInput"
-                type="number"
-                min="1"
-                step="0.01"
-                inputmode="decimal"
-                placeholder="125.00"
-              >
-            </label>
-
-            <AppButton
-              type="submit"
-              size="sm"
-            >
-              Update amount
-            </AppButton>
-          </form>
-
-          <button
-            v-else
-            type="button"
-            class="pay-custom__link"
-            @click="customOpen = true"
-          >
-            Enter a custom amount →
-          </button>
+          <h2><FilePen :size="16" /> Need an invoice or quote?</h2>
+          <p>Contact the team before making a payment if you are unsure of your reference or the amount due.</p>
+          <NuxtLink class="pay-custom__link" to="/contact">Contact AJA Removals →</NuxtLink>
         </div>
       </aside>
     </PageContainer>
@@ -624,8 +307,7 @@ function pay() {
   color: var(--color-green-800);
 }
 
-.pay-form h2,
-.pay-done__title {
+.pay-form h2 {
   color: var(--color-navy-950);
 
   font-size:
@@ -641,17 +323,7 @@ function pay() {
 }
 
 .pay-methods {
-  display: grid;
-
-  grid-template-columns:
-    repeat(
-      2,
-      minmax(0, 1fr)
-    );
-
-  gap: 0.75rem;
-
-  margin-top: 0.9rem;
+  display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.9rem;
 }
 
 .pay-method {
@@ -675,36 +347,10 @@ function pay() {
 
   border-radius: 12px;
 
-  cursor: pointer;
+
 }
 
 .pay-method--selected {
-  border-color: var(--color-green-700);
-}
-
-.pay-method__radio {
-  width: 18px;
-  height: 18px;
-
-  flex: 0 0 auto;
-
-  background: var(--color-white);
-
-  border:
-    2px solid
-    var(--color-neutral-300);
-
-  border-radius: var(--radius-pill);
-}
-
-.pay-method--selected .pay-method__radio {
-  background:
-    radial-gradient(
-      circle,
-      var(--color-white) 0 4px,
-      var(--color-green-700) 5px
-    );
-
   border-color: var(--color-green-700);
 }
 
@@ -748,29 +394,6 @@ function pay() {
   font-weight: var(--weight-bold);
 
   letter-spacing: -0.04em;
-}
-
-.pay-method__brand--square {
-  display: inline-flex;
-
-  align-items: center;
-
-  gap: 0.3rem;
-
-  color: var(--color-navy-950);
-
-  font-size: 0.82rem;
-}
-
-.pay-method__brand--square span {
-  width: 14px;
-  height: 14px;
-
-  border:
-    2px solid
-    currentColor;
-
-  border-radius: 2px;
 }
 
 .pay-form__card-head {
@@ -830,8 +453,7 @@ function pay() {
   margin-top: 0.8rem;
 }
 
-.pay-field > span,
-.pay-field__control + span {
+.pay-field > span {
   color: var(--color-neutral-600);
 
   font-size: 0.78rem;
@@ -866,91 +488,6 @@ function pay() {
   outline-offset: 1px;
 }
 
-.pay-field__control {
-  position: relative;
-}
-
-.pay-field__control input {
-  padding-right: 8.5rem;
-}
-
-.card-marks {
-  position: absolute;
-
-  top: 50%;
-  right: 0.7rem;
-
-  display: flex;
-
-  gap: 0.25rem;
-
-  transform: translateY(-50%);
-}
-
-.card-marks span {
-  padding: 0.1rem 0.28rem;
-
-  color: var(--color-navy-800);
-
-  font-size: 0.58rem;
-  font-weight: var(--weight-bold);
-
-  letter-spacing: 0.03em;
-
-  background: var(--color-neutral-100);
-
-  border-radius: 3px;
-}
-
-.pay-form__row {
-  display: grid;
-
-  grid-template-columns:
-    repeat(
-      2,
-      minmax(0, 1fr)
-    );
-
-  gap: 0.75rem;
-}
-
-.pay-check {
-  display: flex;
-
-  align-items: flex-start;
-
-  gap: 0.55rem;
-
-  margin-top: 0.9rem;
-
-  color: var(--color-navy-950);
-
-  font-size: 0.88rem;
-
-  cursor: pointer;
-}
-
-.pay-check input {
-  width: 16px;
-  height: 16px;
-
-  margin-top: 0.15rem;
-
-  accent-color: var(--color-green-700);
-}
-
-.pay-form__submit {
-  width: 100%;
-
-  margin-top: 1rem;
-}
-
-.pay-checkout :deep(.pay-form__submit) {
-  width: 100%;
-
-  min-height: 50px;
-}
-
 .pay-form__legal {
   margin-top: 0.7rem;
 
@@ -965,56 +502,6 @@ function pay() {
   color: var(--color-green-800);
 
   text-decoration: underline;
-}
-
-.pay-done {
-  padding:
-    1.5rem
-    0.2rem
-    0.5rem;
-}
-
-.pay-done__mark {
-  display: grid;
-
-  place-items: center;
-
-  width: 48px;
-  height: 48px;
-
-  margin-bottom: 0.8rem;
-
-  color: var(--color-white);
-
-  background: var(--color-green-700);
-
-  border-radius: var(--radius-pill);
-}
-
-.pay-done__kicker {
-  color: var(--color-green-800);
-
-  font-size: 0.72rem;
-  font-weight: var(--weight-semibold);
-
-  letter-spacing: 0.06em;
-
-  text-transform: uppercase;
-}
-
-.pay-done__copy {
-  max-width: 560px;
-
-  margin:
-    0.7rem
-    0
-    1.1rem;
-
-  color: var(--color-neutral-700);
-
-  font-size: 0.98rem;
-
-  line-height: 1.55;
 }
 
 .pay-summary {
@@ -1143,10 +630,6 @@ function pay() {
   font-size: 0.86rem;
 }
 
-.pay-summary__deposit dd {
-  color: var(--color-green-700);
-}
-
 .pay-summary__due {
   margin-top: 0.25rem;
 
@@ -1229,66 +712,43 @@ function pay() {
   cursor: pointer;
 }
 
-.pay-custom__form {
+.pay-form__notice {
+  margin-top: 0.8rem;
+  color: var(--color-neutral-600);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.pay-form__submit {
   display: flex;
-
+  align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-
-  margin-top: 0.7rem;
-}
-
-.pay-custom__form input {
   width: 100%;
-
-  min-height: 42px;
-
-  padding: 0.55rem 0.7rem;
-
-  font: inherit;
-
-  border:
-    1px solid
-    var(--color-neutral-300);
-
-  border-radius: 10px;
-}
-
-.sr-only {
-  position: absolute;
-
-  width: 1px;
-  height: 1px;
-
-  padding: 0;
-
-  overflow: hidden;
-
-  clip: rect(0, 0, 0, 0);
-
-  white-space: nowrap;
-
+  min-height: 50px;
+  margin-top: 1rem;
+  padding: 0.8rem;
   border: 0;
+  border-radius: 10px;
+  background: var(--color-green-700);
+  color: var(--color-white);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
 }
-
+.pay-form__submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.pay-summary__lines dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.pay-custom__link {
+  display: inline-block;
+  text-decoration: underline;
+}
 @media (max-width: 980px) {
-  .pay-checkout__layout,
-  .pay-methods,
-  .pay-form__row {
-    grid-template-columns: 1fr;
-  }
-
-  .pay-form__card-head {
-    flex-direction: column;
-
-    align-items: flex-start;
-  }
-
-  .card-marks {
-    display: none;
-  }
-
-  .pay-field__control input {
-    padding-right: 0.85rem;
-  }
+  .pay-checkout__layout { grid-template-columns: 1fr; }
+  .pay-form__card-head { flex-direction: column; align-items: flex-start; }
 }
 </style>

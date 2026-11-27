@@ -81,7 +81,7 @@ export const contactFaqs = [
   {
     question: 'How do I make a payment?',
     answer:
-      'Pay securely on the Pay page with Stripe or Square. You can also ask us for an invoice if you need to pay a different amount.',
+      'Pay securely on the Pay page with Stripe. You can also ask us for an invoice if you need to pay a different amount.',
   },
   {
     question: 'What is your cancellation policy?',

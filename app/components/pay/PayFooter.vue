@@ -187,7 +187,6 @@ const policies = [
 
         <div class="pay-footer__providers">
           <span>stripe</span>
-          <span>Square</span>
         </div>
 
         <p>Secure payments. A cleaner, healthier space.</p>

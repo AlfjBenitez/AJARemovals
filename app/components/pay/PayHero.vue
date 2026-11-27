@@ -38,8 +38,7 @@ const iconMap = {
         </h1>
 
         <p class="pay-hero__description">
-          Pay easily with Stripe or Square. Your payment is secure,
-          encrypted and processed by trusted providers.
+          Pay securely through Stripe by card or UK Bacs Direct Debit.
         </p>
 
         <ul class="pay-hero__points">

@@ -158,7 +158,6 @@ const quickLinks = [
       <div class="policies-footer__pay">
         <div>
           <span>stripe</span>
-          <span>Square</span>
         </div>
 
         <p>Secure payments. A cleaner, healthier space.</p>

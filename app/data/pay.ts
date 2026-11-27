@@ -1,39 +1,18 @@
-export interface PayLine {
-  label: string
-  amount: number
-}
-
 export interface PayFaq {
   question: string
   answer: string
-}
-
-export const payBooking = {
-  service: 'End of Tenancy Cleaning',
-  property: '2 Bedroom Flat',
-  when: '12 October 2026 · 10:00 AM',
-  where: 'London, SW6 2AA',
-  image: '/images/pay/pay-summary-end-of-tenancy-bedroom.png',
-  imageAlt: 'Bedroom prepared for an end of tenancy clean',
-  lines: [
-    { label: 'Base cleaning', amount: 150 },
-    { label: 'Oven cleaning (add-on)', amount: 25 },
-  ] satisfies PayLine[],
-  total: 175,
-  deposit: 50,
-  amountDue: 125,
 }
 
 export const payHeroPoints = [
   {
     icon: 'lock' as const,
     title: 'Secure payments',
-    description: 'Powered by Stripe or Square',
+    description: 'Powered by Stripe',
   },
   {
     icon: 'card' as const,
-    title: 'Card & wallet support',
-    description: 'Visa, Mastercard, Amex, Apple Pay, Google Pay and more',
+    title: 'Card & Bacs support',
+    description: 'Pay by card or UK Bacs Direct Debit through Stripe',
   },
   {
     icon: 'shield' as const,
@@ -48,12 +27,12 @@ export const payAssurances = [
     description: 'Your payment is always secure.',
   },
   {
-    title: 'Trusted providers',
-    description: 'Payments processed by Stripe or Square.',
+    title: 'Trusted provider',
+    description: 'Payments processed securely by Stripe.',
   },
   {
-    title: 'Wide payment options',
-    description: 'Cards, Apple Pay, Google Pay and more.',
+    title: 'Flexible payment options',
+    description: 'Cards and UK Bacs Direct Debit.',
   },
   {
     title: 'No hidden fees',
@@ -65,22 +44,22 @@ export const payFaqs: PayFaq[] = [
   {
     question: 'What payment methods do you accept?',
     answer:
-      'You can pay by card through Stripe or Square, including Visa, Mastercard and American Express. Apple Pay and Google Pay are available where your device supports them.',
+      'Pay by card or UK Bacs Direct Debit through Stripe Checkout. Card wallets may also appear when supported by your device.',
   },
   {
     question: 'Is my payment information secure?',
     answer:
-      'Yes. Card details are handled by Stripe or Square over an encrypted connection. AJA never stores your full card number or security code.',
+      'Yes. Payment details are entered on Stripe’s hosted checkout page over an encrypted connection. AJA never stores your card or bank details.',
   },
   {
     question: 'When will my booking be confirmed?',
     answer:
-      'As soon as the payment succeeds you’ll see a confirmation on this page, and a receipt is emailed straight away with your booking details.',
+      'Card payments are confirmed by Stripe promptly. Bacs Direct Debit can take several business days to clear; our team reconciles the payment against your invoice before confirming the booking.',
   },
   {
     question: 'Can I pay a different amount?',
     answer:
-      'Yes. If you have an invoice or need to pay a custom amount, use “Enter a custom amount” in the booking summary and we’ll take that figure instead.',
+      'Enter the amount and reference from your invoice or agreed quote. If you are unsure what to pay, contact us first.',
   },
   {
     question: 'Can I get a refund if I need to cancel?',
@@ -90,17 +69,17 @@ export const payFaqs: PayFaq[] = [
   {
     question: 'What if my payment fails?',
     answer:
-      'You can try the card again or switch between Stripe and Square. If it still doesn’t go through, call us and we’ll help you complete the booking.',
+      'If the payment status is unclear, check it again on the confirmation page or contact us before paying again. Bacs Direct Debit may take several business days to clear.',
   },
   {
     question: 'Will I receive a receipt?',
     answer:
-      'Yes. A receipt is emailed as soon as the payment is confirmed, including the service, date and amount paid.',
+      'Your confirmation page shows the verified amount and reference. Stripe email receipts are available when enabled by the business.',
   },
   {
     question: 'Do you store my card details?',
     answer:
-      'No. We never store your full card number, expiry date or security code. Payments are processed by Stripe or Square.',
+      'No. Stripe securely processes card and bank details; AJA does not store them.',
   },
 ]
 

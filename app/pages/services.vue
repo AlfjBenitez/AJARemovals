@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const route = useRoute()
+
 useHead({
   title: 'Services | AJA Removals',
   meta: [
@@ -12,7 +14,9 @@ useHead({
 </script>
 
 <template>
-  <div>
+  <NuxtPage v-if="route.params.slug" />
+
+  <div v-else>
     <ServicesHero />
 
     <ServicesCatalog />

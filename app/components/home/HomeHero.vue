@@ -47,7 +47,7 @@ import { heroTrustItems } from '~/data/trust'
           </AppButton>
 
           <AppButton
-            to="/quote"
+            to="/book"
             variant="outline"
             size="lg"
           >
